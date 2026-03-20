@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Brownie Clicker</title>
+
+<style>
+  body {
+    font-family: Arial;
+    margin: 0;
+    background: #f4f4f4;
+    text-align: center;
+  }
+
+  .ad-banner {
+    width: 100%;
+    text-align: center;
+    margin: 10px 0;
+  }
+
+  .tabs {
+    display: flex;
+    justify-content: center;
+    background: #333;
+  }
+
+  .tabs button {
+    padding: 14px;
+    color: white;
+    background: #333;
+    border: none;
+    cursor: pointer;
+  }
+
+  .tabs button:hover {
+    background: #555;
+  }
+
+  .tab-content {
+    display: none;
+    padding: 20px;
+  }
+
+  .active {
+    display: block;
+  }
+
+  button {
+    margin: 10px;
+    padding: 10px;
+    width: 300px;
+  }
+
+  #brownie {
+    width: 150px;
+    cursor: pointer;
+  }
+</style>
+
+<!-- AdSense Script -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+
+</head>
+<body>
+
+<!-- TOP AD -->
+<div class="ad-banner">
+  <ins class="adsbygoogle"
+       style="display:block"
+       data-ad-client="ca-pub-XXXXXXXXXXXX"
+       data-ad-slot="XXXXXXXXXX"
+       data-ad-format="auto"
+       data-full-width-responsive="true"></ins>
+</div>
+
+<script>
+  (adsbygoogle = window.adsbygoogle || []).push({});
+</script>
+
+<h1>Brownie Clicker</h1>
+
+<!-- TABS -->
+<div class="tabs">
+  <button onclick="openTab('bakery')">Bakery</button>
+  <button onclick="openTab('upgrades')">Upgrades</button>
+  <button onclick="openTab('research')">Research</button>
+  <button onclick="openTab('settings')">Settings</button>
+</div>
+
+<!-- BAKERY TAB -->
+<div id="bakery" class="tab-content active">
+  <h2 id="score">Score: 0</h2>
+  <h3 id="cps">Per Second: 0</h3>
+  <h3 id="workers">Workers: 0</h3>
+
+  <img id="brownie" src="https://via.placeholder.com/150">
+
+  <div>
+    <button onclick="buyWorker()">Buy Worker (100)</button>
+  </div>
+</div>
+
+<!-- UPGRADES TAB -->
+<div id="upgrades" class="tab-content">
+  <button onclick="buyClickBoost()">Click Boost (50)</button>
+  <button onclick="buyGlobalMultiplier()">Global Multiplier (200)</button>
+  <button onclick="buyWorkerUpgrade()">Worker Upgrade (300)</button>
+</div>
+
+<!-- RESEARCH TAB -->
+<div id="research" class="tab-content">
+  <p>Research coming soon...</p>
+</div>
+
+<!-- SETTINGS TAB -->
+<div id="settings" class="tab-content">
+  <button onclick="saveGame()">Save</button>
+  <button onclick="loadGame()">Load</button>
+  <button onclick="resetGame()">Reset</button>
+</div>
+
+<!-- BOTTOM AD -->
+<div class="ad-banner">
+  <ins class="adsbygoogle"
+       style="display:block"
+       data-ad-client="ca-pub-XXXXXXXXXXXX"
+       data-ad-slot="XXXXXXXXXX"
+       data-ad-format="auto"
+       data-full-width-responsive="true"></ins>
+</div>
+
+<script>
+(adsbygoogle = window.adsbygoogle || []).push({});
+</script>
+
+<script>
+let score = 0;
+
+let clickPower = 1;
+let globalMultiplier = 1;
+
+let workers = 0;
+let workerCPS = 0;
+let workerMultiplier = 1;
+
+let clickBoostLevel = 0;
+let multiplierLevel = 0;
+let workerLevel = 0;
+
+const brownie = document.getElementById("brownie");
+
+function updateUI() {
+  document.getElementById("score").innerText = "Score: " + Math.floor(score);
+  document.getElementById("cps").innerText = "Per Second: " + (workerCPS * globalMultiplier * workerMultiplier);
+  document.getElementById("workers").innerText = "Workers: " + workers;
+}
+
+brownie.onclick = () => {
+  score += clickPower * globalMultiplier;
+  updateUI();
+};
+
+// Tabs
+function openTab(tabName) {
+  document.querySelectorAll(".tab-content").forEach(tab => tab.classList.remove("active"));
+  document.getElementById(tabName).classList.add("active");
+}
+
+// Upgrades
+function buyClickBoost() {
+  let cost = 50 * (clickBoostLevel + 1);
+  if (score >= cost) {
+    score -= cost;
+    clickBoostLevel++;
+    clickPower++;
+    updateUI();
+  }
+}
+
+function buyGlobalMultiplier() {
+  let cost = 200 * (multiplierLevel + 1);
+  if (score >= cost) {
+    score -= cost;
+    multiplierLevel++;
+    globalMultiplier *= 2;
+    updateUI();
+  }
+}
+
+// Worker purchase
+function buyWorker() {
+  let cost = 100 * (workers + 1);
+  if (score >= cost) {
+    score -= cost;
+    workers++;
+    workerCPS++;
+    updateUI();
+  }
+}
+
+// Worker upgrade (THIS is new meaningful upgrade)
+function buyWorkerUpgrade() {
+  let cost = 300 * (workerLevel + 1);
+  if (score >= cost) {
+    score -= cost;
+    workerLevel++;
+    workerMultiplier += 0.5; // each upgrade boosts worker output
+    updateUI();
+  }
+}
+
+// Passive income
+setInterval(() => {
+  score += workerCPS * globalMultiplier * workerMultiplier;
+  updateUI();
+}, 1000);
+
+// Save system
+function saveGame() {
+  localStorage.setItem("brownieSave", JSON.stringify({
+    score,
+    clickPower,
+    globalMultiplier,
+    workers,
+    workerCPS,
+    workerMultiplier,
+    clickBoostLevel,
+    multiplierLevel,
+    workerLevel
+  }));
+  alert("Saved");
+}
+
+function loadGame() {
+  const data = JSON.parse(localStorage.getItem("brownieSave"));
+  if (!data) return;
+
+  score = data.score;
+  clickPower = data.clickPower;
+  globalMultiplier = data.globalMultiplier;
+  workers = data.workers;
+  workerCPS = data.workerCPS;
+  workerMultiplier = data.workerMultiplier;
+  clickBoostLevel = data.clickBoostLevel;
+  multiplierLevel = data.multiplierLevel;
+  workerLevel = data.workerLevel;
+
+  updateUI();
+}
+
+function resetGame() {
+  localStorage.removeItem("brownieSave");
+  location.reload();
+}
+
+// Auto-load
+loadGame();
+</script>
+
+</body>
+</html>
